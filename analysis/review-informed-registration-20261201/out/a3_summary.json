@@ -1,0 +1,29 @@
+{
+ "windows": 64,
+ "good": 15,
+ "ncc0_median_all": 0.38361281156539917,
+ "ncc_best_median_all": 0.43032604455947876,
+ "good_ncc0_median": 0.5057445168495178,
+ "good_ncc_best_median": 0.6004648804664612,
+ "good_shift_median_um": 12.649110640673518,
+ "good_shift_max_um": 26.832815729997478,
+ "good_mean_shift_um": [
+  -8.8,
+  9.066666666666666
+ ],
+ "good_loo_err_median_um": 3.622141013061838,
+ "good_mean_only_err_median_um": 5.992588014465128,
+ "confirmed_residual_median_um": {
+  "global": 11.552711941183338,
+  "global+cleft_field": 16.02101007051978,
+  "global+mean_cleft_shift": 15.612448893470063
+ },
+ "all_roi_nn_to_if_median_um": {
+  "global": 11.599112356680836,
+  "global+cleft_field": 11.734318567749394
+ },
+ "ncc_whole_after": {
+  "global": 0.3897080421447754,
+  "global+field": 0.4012658894062042
+ }
+}
