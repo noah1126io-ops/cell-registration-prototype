@@ -282,11 +282,26 @@ def _review_section(S, auto, he_pts, he_ids, if_pts, if_ids, mapped, avail):
         sel_if = st.session_state.get(f"{KEY}-selif-{auto.auto_id}")
         cell_selector(S)
         st.markdown(QUICK_CSS, unsafe_allow_html=True)
-        left, right = st.columns([3, 1.25], gap="small")
-        quick = right.container(key=f"{KEY}-quick")         # judgement panel: next to the images, kept in view while scrolling
+        st.session_state[f"{KEY}-layoutw"] = _layout()          # widget mirrors the layout state (also set by the viewer's button)
+        st.segmented_control("レイアウト", list(LAYOUT_LABELS), format_func=LAYOUT_LABELS.get, key=f"{KEY}-layoutw", on_change=_layout_changed,
+                             help="画像優先: 画像を横幅いっぱいに表示し、表示設定は画像の上の折りたためるパネル、判定は画像の下端のバーで行います。"
+                                  "選択はブラウザに保存されます。")
         cst = _cmp_state(auto, rv, sel_he, sel_if)
-        with left:
-            ev = _picker(S, auto, rv, cats, mapped, if_pts, avail, sel_he, sel_if, cst)
+        if _layout() == "image":
+            # image first: the viewer takes the full width (verdict bar over the image); the judgement panel is a compact strip
+            # under it (comment, candidates, other operations), then the comparison at full width
+            left = st.container()
+            with left:
+                ev = _picker(S, auto, rv, cats, mapped, if_pts, avail, sel_he, sel_if, cst)
+            strip = st.container(key=f"{KEY}-quickimg", border=True)
+            qa, qb, qc = strip.columns([1.5, 1.4, 1.1], gap="small")
+            quick = (qa, qb, qc)
+        else:
+            left, right = st.columns([3, 1.25], gap="small")
+            q = right.container(key=f"{KEY}-quick")          # judgement panel: next to the images, kept in view while scrolling
+            quick = (q, q, q)
+            with left:
+                ev = _picker(S, auto, rv, cats, mapped, if_pts, avail, sel_he, sel_if, cst)
         if _handle_event(ev, auto, rv, he_ids, user):         # fallback: the event was not visible before the viewer was drawn
             st.rerun()
         _nucleus_panel(S, auto, rv, he_pts, he_ids, if_ids, mapped, if_pts, user, avail, left, quick, cst)
@@ -332,13 +347,18 @@ def _review_section(S, auto, he_pts, he_ids, if_pts, if_ids, mapped, avail):
     _deformation_section(S, auto, rv, he_pts, he_ids, if_pts, if_ids, mapped, avail)
 
 
+def review_progress(auto, rv) -> dict:
+    """Progress over the H&E nuclei of the ROI: nuclei with one of the 4 verdicts in effect (Review.verdicts(), one per nucleus;
+    the history length is not used).  'released' (partner removed, no verdict) is counted apart and as unreviewed."""
+    return crv.review_marks(rv.verdicts(), {int(h): (0.0, 0.0) for h in auto.he_idx}, None, auto.he_idx)["counts"]
+
+
 def _progress(auto, rv):
-    ver = rv.verdicts()
-    cnt = {k: 0 for k in CR.REVIEW_STATUSES}
-    for h in auto.table["he_index"].to_numpy(int):
-        cnt[ver[int(h)]["review_status"] if int(h) in ver else "unreviewed"] += 1
-    st.markdown("人のレビュー: " + " ／ ".join(f"{CR.REVIEW_STATUSES[k].split('（')[0]} **{v}**" for k, v in cnt.items())
-                + f"（ROI内のH&E核 {len(auto.table)} 個）")
+    c = review_progress(auto, rv)
+    st.markdown(f"**レビュー進捗**: レビュー済み **{c['reviewed']}** / {c['total']} 核（**{c['pct']:.1f}%**）、未レビュー **{c['unreviewed']}**"
+                f"　— 対応確認 **{c['confirmed_match']}** ／ 未特定 **{c['not_identified']}** ／ 非観測 **{c['absent']}** ／ 判断不能 **{c['uncertain']}**"
+                + (f"（対応を解除しただけの核 {c['released']} 個は未レビューに含む）" if c["released"] else ""))
+    st.progress(min(1.0, c["pct"] / 100.0))
 
 
 # Display modes shared with the Viewer tab: the Viewer's widget state (regx-hem / regx-ifm) is the single source of truth.
@@ -464,15 +484,16 @@ def _picker(S, auto, rv, cats, mapped, if_pts, avail, sel_he, sel_if, cst=None):
         hs = np.asarray([h for h in in_roi if cats[int(h)] == cat], int)
         if len(hs):
             pk = he_c.pack(hs, Ma, ta) if he_c is not None else {"idx": [], "poly": []}
-            groups.append(crv.contour_group(f"c_he_{cat}", lab, pk, col, ids=[CR._scalar(he_ids[h]) for h in hs], at=mapped[hs]))
+            groups.append(crv.contour_group(f"c_he_{cat}", lab, pk, col, ids=[CR._scalar(he_ids[h]) for h in hs], at=mapped[hs], role="he"))
     r_if = np.flatnonzero(CR._inside(if_pts, roi, CR.ROI_MARGIN_UM))
     pk = if_c.pack(r_if) if if_c is not None else {"idx": [], "poly": []}
     groups.append(crv.contour_group("c_if", "IF核の輪郭", pk, "#b0bec5", ids=[CR._scalar(if_ids[f]) for f in r_if], at=if_pts[r_if],
                                     label_color="#80deea"))
     segs = cell_segs(S)
     pad_roi = [roi[0] - CR.ROI_MARGIN_UM, roi[1] - CR.ROI_MARGIN_UM, roi[2] + CR.ROI_MARGIN_UM, roi[3] + CR.ROI_MARGIN_UM]
-    layers = [(sec, segs[sec], CELL_COLORS[sec], [8, 4], 1.3) for sec in CS.SECTIONS if segs[sec] is not None]
-    layers += [(sec, g, CELL_CMP_COLORS[i % len(CELL_CMP_COLORS)], [3, 3], 1.0) for i, (sec, g) in enumerate(segs["cmp"])]
+    # widths relative to the whole-cell style of the viewer (2026-12-01: 1 = the chosen width; extra methods slightly thinner)
+    layers = [(sec, segs[sec], CELL_COLORS[sec], [8, 4], 1.0) for sec in CS.SECTIONS if segs[sec] is not None]
+    layers += [(sec, g, CELL_CMP_COLORS[i % len(CELL_CMP_COLORS)], [3, 3], 0.75) for i, (sec, g) in enumerate(segs["cmp"])]
     for sec, g, col, dash, wm in layers:
         M_, t_ = (Ma, ta) if sec == "HE" else (None, None)
         js = g.query(pad_roi, M_, t_)
@@ -504,6 +525,14 @@ def _picker(S, auto, rv, cats, mapped, if_pts, avail, sel_he, sel_if, cst=None):
             selected["active"] = int(act)
             selected["active_xy"] = if_pts[act].round(2).tolist()
             selected["active_poly"] = _poly(if_c, act)
+        # labels for the verdict bar of the image-first layout (display only)
+        row = auto.table[auto.table["he_index"] == sel_he]
+        ver = rv.verdicts().get(int(sel_he))
+        rank_of = dict(zip(cands["if_index"].to_numpy(int).tolist(), cands["rank"].to_numpy(int).tolist()))
+        selected["info"] = {"he": str(CR._scalar(he_ids[sel_he])), "auto": str(row["status"].iloc[0]) if len(row) else "ROI外",
+                            "review": CR.REVIEW_STATUSES[ver["review_status"] if ver else "unreviewed"].split("（")[0],
+                            "active_index": None if act is None else int(act),
+                            "active": None if act is None else (f"#{rank_of[int(act)]} " if int(act) in rank_of else "候補外 ") + f"IF {CR._scalar(if_ids[act])}"}
     if sel_if is not None:
         selected["if_index"] = int(sel_if)
         selected["if"] = if_pts[sel_if].round(2).tolist()
@@ -525,7 +554,10 @@ def _picker(S, auto, rv, cats, mapped, if_pts, avail, sel_he, sel_if, cst=None):
                "bounds": [roi[0] - pad, roi[1] - pad, roi[2] + pad, roi[3] + pad], "frame_name": f"{S.sample_id}:IF (fixed frame)",
                "frame_note": "IF（Fixed）frame の µm。H&E核はGlobal変換後の位置。黄色の輪 = 選択中のH&E核、白い輪 = その対応候補（#順位）、"
                              "マゼンタの輪 = 比較中の候補、緑の輪 = 現在の対応先、水色の輪 = Shift+クリックしたIF核。"})
-    return crv.interactive(sc, 620, key=f"{KEY}-viewer-{auto.auto_id}", view_key=f"crv-{auto.auto_id}")
+    lay = _layout()
+    marks = crv.review_marks(rv.verdicts(), {int(h): mapped[int(h)] for h in in_roi}, if_pts, in_roi)
+    return crv.interactive(sc, 700 if lay == "image" else 620, key=f"{KEY}-viewer-{auto.auto_id}", view_key=f"crv-{auto.auto_id}", marks=marks,
+                           layout=lay, layout_synced=bool(st.session_state.get(f"{KEY}-layout-synced")))
 
 
 def _cand_table(auto) -> dict:
@@ -549,8 +581,23 @@ div.st-key-regx-crv-quick{max-height:calc(100vh - 4.5rem);overflow-y:auto;overfl
   padding:0.4rem 0.5rem;border:1px solid rgba(128,128,128,.35);border-radius:0.5rem;background:var(--background-color, inherit)}
 div[data-testid="stColumn"]:has(div.st-key-regx-crv-quick){align-self:stretch}
 div.st-key-regx-crv-quick button p{font-size:0.85rem}
+div.st-key-regx-crv-quickimg button p{font-size:0.85rem}
+div.st-key-regx-crv-quickimg [data-testid="stVerticalBlock"]{gap:0.45rem}
 </style>"""
 VERDICT_KEYS = ("confirm", "not_identified", "absent", "uncertain")
+LAYOUT_LABELS = {"side": "従来（判定パネルを右に）", "image": "画像優先（画像を広く、操作は画像の上）"}
+
+
+def _layout() -> str:
+    v = st.session_state.get(f"{KEY}-layout", "side")
+    return v if v in LAYOUT_LABELS else "side"
+
+
+def _layout_changed():
+    v = st.session_state.get(f"{KEY}-layoutw")
+    if v in LAYOUT_LABELS:                                       # (a deselected segmented control keeps the layout)
+        st.session_state[f"{KEY}-layout"] = v
+    st.session_state[f"{KEY}-layout-synced"] = True             # the user chose: the browser stores this choice
 VERDICT_LABELS = {"confirm": "対応確認", "not_identified": "未特定", "absent": "非観測", "uncertain": "判断不能"}
 
 
@@ -615,6 +662,10 @@ def _handle_event(ev, auto, rv, he_ids, user) -> bool:
             st.session_state[f"{KEY}-cmpcand-{sel}-a"] = int(ev["index"])
     elif kind == "deselect":
         _select_he(auto, None)
+    elif kind == "layout":
+        if ev.get("layout") in LAYOUT_LABELS:
+            st.session_state[f"{KEY}-layout"] = ev["layout"]
+        st.session_state[f"{KEY}-layout-synced"] = True
     elif kind == "key":
         act = ev.get("action")
         if act == "next":
@@ -693,6 +744,8 @@ def _focus_comment():
 def _nucleus_panel(S, auto, rv, he_pts, he_ids, if_ids, mapped, if_pts, user, avail, left=None, quick=None, cst=None):
     left = left if left is not None else st.container()
     quick = quick if quick is not None else st.container()
+    # quick = one container (side layout) or (info, verdicts, navigation) columns of the strip under the image (image-first)
+    qa, qb, qc = quick if isinstance(quick, tuple) else (quick, quick, quick)
     aid = auto.auto_id
     sel_he = st.session_state.get(f"{KEY}-selhe-{aid}")
     sel_if = st.session_state.get(f"{KEY}-selif-{aid}")
@@ -700,7 +753,7 @@ def _nucleus_panel(S, auto, rv, he_pts, he_ids, if_ids, mapped, if_pts, user, av
         cst = _cmp_state(auto, rv, sel_he, sel_if)
     if st.session_state.pop(f"{KEY}-clearreason", False):
         st.session_state[f"{KEY}-reason"] = ""
-    with quick:
+    with qa:
         st.markdown("**判定パネル**")
         fl = st.session_state.pop(f"{KEY}-flash", None)
         if fl:
@@ -709,14 +762,15 @@ def _nucleus_panel(S, auto, rv, he_pts, he_ids, if_ids, mapped, if_pts, user, av
         c1.text_input("H&E核IDで選択", key=f"{KEY}-typehe", placeholder="例: 1234", on_change=_type_select, args=(auto, he_ids, if_ids))
         c2.text_input("対応先のIF核ID", key=f"{KEY}-typeif", placeholder="例: 5678", on_change=_type_select, args=(auto, he_ids, if_ids))
     if sel_he is None:
-        with quick:
+        with qb:
             st.caption("画像の H&E核を**左クリック**すると、その核を拡大し、左右比較と判定をここに表示します。モードの切り替えは不要です。"
                        "ドラッグで移動、ホイールでズーム。Enter で次の未レビュー核へ進みます。")
+        with qc:
             _nav_buttons(S, auto, rv, user, he_ids, None)
         return
     row = auto.table[auto.table["he_index"] == sel_he]
     if row.empty:
-        quick.warning("選択したH&E核はこの自動推定のROIにありません。")
+        qa.warning("選択したH&E核はこの自動推定のROIにありません。")
         return
     r = row.iloc[0]
     cur, cands, opts, rank, rk = cst["cur"], cst["cands"], cst["opts"], cst["rank"], cst["rk"]
@@ -730,7 +784,7 @@ def _nucleus_panel(S, auto, rv, he_pts, he_ids, if_ids, mapped, if_pts, user, av
             rr = cands[cands["if_index"] == f].iloc[0]
             return f"#{rank[f]} IF {CR._scalar(if_ids[f])}  {d:.1f} µm  mass {rr['mass_share']:.2f}{tag}"
         return f"候補外 IF {CR._scalar(if_ids[f])}  {d:.1f} µm{tag}"
-    with quick:
+    with qa:
         st.markdown(f"**H&E核 {CR._scalar(he_ids[sel_he])}**（index {sel_he}）  \n"
                     f"自動推定: **{r['status']}**（B2 matched {_fmt(r['b2_match_prob'], 2)}）  \n"
                     f"人のレビュー: **{CR.REVIEW_STATUSES[ver['review_status']] if ver else CR.REVIEW_STATUSES['unreviewed']}**  \n"
@@ -743,7 +797,7 @@ def _nucleus_panel(S, auto, rv, he_pts, he_ids, if_ids, mapped, if_pts, user, av
             st.caption("候補がありません（ROIの周辺にIF核がない）。Shift+クリックで任意のIF核を指定できます。")
         st.markdown(f"比較中の IF候補: **{('IF ' + str(CR._scalar(if_ids[active]))) if active is not None else 'なし'}**")
     with left:
-        _compare(S, auto, sel_he, sel_if, cur, cands, he_pts, mapped, if_pts, he_ids, if_ids, avail, he_c, if_c, active, opts, rank)
+        _compare(S, auto, sel_he, sel_if, cur, cands, he_pts, mapped, if_pts, he_ids, if_ids, avail, he_c, if_c, active, opts, rank, rv)
         with st.expander("選択核の詳細・細胞輪郭・補助タグ・その他の操作", expanded=False):
             if ver:
                 st.caption(f"最終の判定: {ver['user']} {ver['at']}" + (f"、コメント「{ver['reason']}」" if ver["reason"] else "")
@@ -761,7 +815,7 @@ def _nucleus_panel(S, auto, rv, he_pts, he_ids, if_ids, mapped, if_pts, user, av
     scope = {"window_um": st.session_state.get(f"{KEY}-cmpw", CMP_WINDOWS[1]), "if_image_used": bool(avail["IF"]["image"]),
              "inside_if_extent": (bool(0 <= mapped[sel_he, 0] <= fe[0] and 0 <= mapped[sel_he, 1] <= fe[1]) if fe else None),
              "if_contours_available": if_c is not None, "algorithm_status": str(r["status"])}
-    with quick:
+    with qb:
         reason = st.text_input("コメント（履歴に保存。非観測では必須）", key=f"{KEY}-reason")
         adv = st.checkbox("判定を記録したら次の未レビュー核へ進む", key=f"{KEY}-advance")
 
@@ -770,9 +824,9 @@ def _nucleus_panel(S, auto, rv, he_pts, he_ids, if_ids, mapped, if_pts, user, av
             rv.apply(op, sel_he, f, user=user, reason=reason, tags=tags, scope=scope if op in CR.VERDICT_OPS else None,
                      cell=cell if op not in ("exclude", "unset", "reset") else None)
         except CR.ReviewError as exc:
-            quick.error(str(exc))
+            qb.error(str(exc))
             if op == "absent":
-                with quick:
+                with qb:
                     _focus_comment()
             return
         msg = f"記録しました: H&E核 {CR._scalar(he_ids[sel_he])} →『{CR.OP_LABELS.get(op, op)}』" + (f"（IF {CR._scalar(if_ids[f])}）" if f is not None else "")
@@ -786,13 +840,13 @@ def _nucleus_panel(S, auto, rv, he_pts, he_ids, if_ids, mapped, if_pts, user, av
 
     def confirm():
         if active is None:
-            quick.warning("比較する候補がないため、対応確認は記録できません。")
+            qb.warning("比較する候補がないため、対応確認は記録できません。")
             return
         if active == cur["if_index"]:
             do("support")
         else:
             do("reassign" if cur["if_index"] is not None else "add", int(active))
-    with quick:
+    with qb:
         lab_ok = "この対応を確認" if (active is not None and active == cur["if_index"]) else "この候補で対応確認"
         b = st.columns(2)
         if b[0].button("✔ 対応確認 [1]", disabled=active is None, key=f"{KEY}-cmpok", type="primary", width="stretch",
@@ -811,6 +865,7 @@ def _nucleus_panel(S, auto, rv, he_pts, he_ids, if_ids, mapped, if_pts, user, av
             do("exclude")
         if b[1].button("未レビューに戻す", disabled=(ver is None and cur["decision"] in ("auto", "none")), key=f"{KEY}-reset", width="stretch"):
             do("reset")
+    with qc:
         _nav_buttons(S, auto, rv, user, he_ids, sel_he)
         st.caption("核をクリックしただけでは記録しません。非観測は『候補がない』『確信度が低い』だけを理由にしないでください。")
     # a verdict key (1-4) from the viewer, for this nucleus: same path as the buttons
@@ -820,8 +875,8 @@ def _nucleus_panel(S, auto, rv, he_pts, he_ids, if_ids, mapped, if_pts, user, av
         if a == "confirm":
             confirm()
         elif a == "absent" and not (reason or "").strip():
-            quick.warning("非観測にはコメントが必要です。コメント欄に根拠を入力してから、もう一度 3 を押すかボタンを押してください（保存していません）。")
-            with quick:
+            qb.warning("非観測にはコメントが必要です。コメント欄に根拠を入力してから、もう一度 3 を押すかボタンを押してください（保存していません）。")
+            with qb:
                 _focus_comment()
         else:
             do(a)
@@ -940,7 +995,7 @@ def _crop(S, key, centre, window, mode):
     return cache[ck]
 
 
-def _compare(S, auto, sel_he, sel_if, cur, cands, he_pts, mapped, if_pts, he_ids, if_ids, avail, he_c, if_c, active, opts, rank):
+def _compare(S, auto, sel_he, sel_if, cur, cands, he_pts, mapped, if_pts, he_ids, if_ids, avail, he_c, if_c, active, opts, rank, rv=None):
     """Left: H&E (own frame) / right: IF (own frame), undeformed.  Left is centred on the selected nucleus, right on the
     compared candidate (or the Global prediction when there is none).  The compared candidate is chosen in the judgement panel."""
     c1, c2 = st.columns([3, 1])
@@ -956,23 +1011,26 @@ def _compare(S, auto, sel_he, sel_if, cur, cands, he_pts, mapped, if_pts, he_ids
     br = [cr[0] - half, cr[1] - half, cr[0] + half, cr[1] + half]
     # left items: H&E nuclei in the window (faint), the selected one highlighted
     items_l = []
+    ver = rv.verdicts() if rv is not None else {}
+    mark = lambda h: crv.MARK_CODES.get(ver[int(h)]["review_status"]) if int(h) in ver else None     # human verdicts only
+    partners = {int(v["if_index"]) for v in ver.values() if v["review_status"] == "confirmed_match" and v.get("if_index") is not None}
     near_he = np.flatnonzero(CR._inside(he_pts, bl, 2.0))
     for h in near_he:
         if h == sel_he:
             continue
-        items_l.append(cmpv.item("faint", he_pts[h], he_c.polygon(h) if he_c is not None else None, CR._scalar(he_ids[h])))
-    items_l.append(cmpv.item("sel", cl, he_c.polygon(sel_he) if he_c is not None else None, f"H&E {CR._scalar(he_ids[sel_he])}"))
+        items_l.append(cmpv.item("faint", he_pts[h], he_c.polygon(h) if he_c is not None else None, CR._scalar(he_ids[h]), mark=mark(h)))
+    items_l.append(cmpv.item("sel", cl, he_c.polygon(sel_he) if he_c is not None else None, f"H&E {CR._scalar(he_ids[sel_he])}", mark=mark(sel_he)))
     items_r = []
     near_if = np.flatnonzero(CR._inside(if_pts, br, 2.0))
     special = set(opts)
     for f in near_if:
         if f in special:
             continue
-        items_r.append(cmpv.item("faint", if_pts[f], if_c.polygon(f) if if_c is not None else None, CR._scalar(if_ids[f])))
+        items_r.append(cmpv.item("faint", if_pts[f], if_c.polygon(f) if if_c is not None else None, CR._scalar(if_ids[f]), partner=int(f) in partners))
     for f in opts:
         style = "active" if f == active else ("current" if f == cur["if_index"] else ("target" if f == sel_if else "cand"))
         lb = (f"#{rank[f]} " if f in rank else "") + f"IF {CR._scalar(if_ids[f])}"
-        items_r.append(cmpv.item(style, if_pts[f], if_c.polygon(f) if if_c is not None else None, lb))
+        items_r.append(cmpv.item(style, if_pts[f], if_c.polygon(f) if if_c is not None else None, lb, partner=int(f) in partners))
     items_r.append(cmpv.item("sel", cp, None, "H&E核の予測位置（Global）"))
     segs = cell_segs(S)
     for g, its, box, hot in ((segs["HE"], items_l, bl, set(segs["HE"].cells_for(sel_he)) if segs["HE"] is not None else set()),
@@ -989,8 +1047,10 @@ def _compare(S, auto, sel_he, sel_if, cur, cands, he_pts, mapped, if_pts, he_ids
     left = cmpv.pane(f"H&E {S.sample_id}（未変形、H&E frame µm）", bl, items_l, img_l, note_l, anchor=cl)
     right = cmpv.pane(f"IF {S.sample_id}（未変形、IF frame µm）" + ("・比較中の候補を中心" if active is not None else "・予測位置を中心"),
                       br, items_r, img_r, note_r, anchor=cr)
-    components.html(cmpv.html(left, right, cmpv.sync_spec(Ma, ta), height=360, view_key=f"crv-cmp-{auto.auto_id}", he=sel_he, active=active,
-                              window=w), height=450)
+    img_first = _layout() == "image"
+    ph = 540 if img_first else 360                          # image-first: taller panes, toolbar floating over them
+    components.html(cmpv.html(left, right, cmpv.sync_spec(Ma, ta), height=ph, view_key=f"crv-cmp-{auto.auto_id}", he=sel_he, active=active,
+                              window=w, layout="image" if img_first else "side"), height=ph + (60 if img_first else 90))
     st.session_state[f"{KEY}-cmp-last"] = {"he": int(sel_he), "active": None if active is None else int(active), "left": left, "right": right}
     return None if active is None else int(active)
 

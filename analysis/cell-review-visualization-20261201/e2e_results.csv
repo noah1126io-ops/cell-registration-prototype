@@ -1,0 +1,211 @@
+run,check,ok,dpr
+full_cells,canvas uses devicePixelRatio (device px = CSS px x dpr),True,1.0
+full_cells,default layout is the side-panel layout (従来),True,1.0
+full_cells,automatic matched nuclei (unreviewed) carry no marker; selecting adds none,True,1.0
+full_cells,key 1 -> ✓ marker on the nucleus right after the verdict (+ IF partner badge),True,1.0
+full_cells,progress shown in the viewer and the page (reviewed 1),True,1.0
+full_cells,changing the verdict changes the marker; the nucleus is counted once,True,1.0
+full_cells,Ctrl+Z / Ctrl+Y: marker and progress follow,True,1.0
+full_cells,whole-cell outlines drawn with their own style,True,1.0
+full_cells,nucleus / cell outline width and opacity change independently (width = CSS px x dpr),True,1.0
+full_cells,switch to the image-first layout (button in the viewer),True,1.0
+full_cells,image-first: the canvas is wider (full width),True,1.0
+full_cells,"image-first: the canvas fills the taller viewer (700 CSS px, no empty band)",True,1.0
+full_cells,"layout switch keeps selection, zoom, centre and compared candidate",True,1.0
+full_cells,"click / drag / wheel on the floating panel do not select, pan or zoom",True,1.0
+full_cells,closing the floating panel enlarges the unobstructed image area,True,1.0
+full_cells,toolbar 30 µm zooms on the selected nucleus without selecting another,True,1.0
+full_cells,"verdict bar shows the selected H&E id, automatic state, review state and compared candidate",True,1.0
+full_cells,verdict bar button records (4 判断不能) and the marker follows,True,1.0
+full_cells,view kept after a verdict in the image-first layout,True,1.0
+full_cells,"「未レビュー核のみ表示」 hides reviewed nuclei (display only, data kept)",True,1.0
+full_cells,"comparison: image-first panes are taller, toolbar collapsed over the panes",True,1.0
+full_cells,comparison outline style set independently and kept across a rerun,True,1.0
+full_cells,"after a reload: layout (browser memory), outline style and focus mode restored",True,1.0
+full_cells,after a reload: zoom and centre restored,True,1.0
+full_cells,switch back to the side layout from the toolbar,True,1.0
+full_cells,no JavaScript errors on the page,True,1.0
+full_dpr1,canvas uses devicePixelRatio (device px = CSS px x dpr),True,1.0
+full_dpr1,default layout is the side-panel layout (従来),True,1.0
+full_dpr1,automatic matched nuclei (unreviewed) carry no marker; selecting adds none,True,1.0
+full_dpr1,key 1 -> ✓ marker on the nucleus right after the verdict (+ IF partner badge),True,1.0
+full_dpr1,progress shown in the viewer and the page (reviewed 1),True,1.0
+full_dpr1,changing the verdict changes the marker; the nucleus is counted once,True,1.0
+full_dpr1,Ctrl+Z / Ctrl+Y: marker and progress follow,True,1.0
+full_dpr1,nucleus / cell outline width and opacity change independently (width = CSS px x dpr),True,1.0
+full_dpr1,switch to the image-first layout (button in the viewer),True,1.0
+full_dpr1,image-first: the canvas is wider (full width),True,1.0
+full_dpr1,"image-first: the canvas fills the taller viewer (700 CSS px, no empty band)",True,1.0
+full_dpr1,"layout switch keeps selection, zoom, centre and compared candidate",True,1.0
+full_dpr1,"click / drag / wheel on the floating panel do not select, pan or zoom",True,1.0
+full_dpr1,closing the floating panel enlarges the unobstructed image area,True,1.0
+full_dpr1,toolbar 30 µm zooms on the selected nucleus without selecting another,True,1.0
+full_dpr1,"verdict bar shows the selected H&E id, automatic state, review state and compared candidate",True,1.0
+full_dpr1,verdict bar button records (4 判断不能) and the marker follows,True,1.0
+full_dpr1,view kept after a verdict in the image-first layout,True,1.0
+full_dpr1,"「未レビュー核のみ表示」 hides reviewed nuclei (display only, data kept)",True,1.0
+full_dpr1,"comparison: image-first panes are taller, toolbar collapsed over the panes",True,1.0
+full_dpr1,comparison outline style set independently and kept across a rerun,True,1.0
+full_dpr1,"after a reload: layout (browser memory), outline style and focus mode restored",True,1.0
+full_dpr1,after a reload: zoom and centre restored,True,1.0
+full_dpr1,switch back to the side layout from the toolbar,True,1.0
+full_dpr1,no JavaScript errors on the page,True,1.0
+full_dpr2,canvas uses devicePixelRatio (device px = CSS px x dpr),True,2.0
+full_dpr2,default layout is the side-panel layout (従来),True,2.0
+full_dpr2,automatic matched nuclei (unreviewed) carry no marker; selecting adds none,True,2.0
+full_dpr2,key 1 -> ✓ marker on the nucleus right after the verdict (+ IF partner badge),True,2.0
+full_dpr2,progress shown in the viewer and the page (reviewed 1),True,2.0
+full_dpr2,changing the verdict changes the marker; the nucleus is counted once,True,2.0
+full_dpr2,Ctrl+Z / Ctrl+Y: marker and progress follow,True,2.0
+full_dpr2,nucleus / cell outline width and opacity change independently (width = CSS px x dpr),True,2.0
+full_dpr2,switch to the image-first layout (button in the viewer),True,2.0
+full_dpr2,image-first: the canvas is wider (full width),True,2.0
+full_dpr2,"image-first: the canvas fills the taller viewer (700 CSS px, no empty band)",True,2.0
+full_dpr2,"layout switch keeps selection, zoom, centre and compared candidate",True,2.0
+full_dpr2,"click / drag / wheel on the floating panel do not select, pan or zoom",True,2.0
+full_dpr2,closing the floating panel enlarges the unobstructed image area,True,2.0
+full_dpr2,toolbar 30 µm zooms on the selected nucleus without selecting another,True,2.0
+full_dpr2,"verdict bar shows the selected H&E id, automatic state, review state and compared candidate",True,2.0
+full_dpr2,verdict bar button records (4 判断不能) and the marker follows,True,2.0
+full_dpr2,view kept after a verdict in the image-first layout,True,2.0
+full_dpr2,"「未レビュー核のみ表示」 hides reviewed nuclei (display only, data kept)",True,2.0
+full_dpr2,"comparison: image-first panes are taller, toolbar collapsed over the panes",True,2.0
+full_dpr2,comparison outline style set independently and kept across a rerun,True,2.0
+full_dpr2,"after a reload: layout (browser memory), outline style and focus mode restored",True,2.0
+full_dpr2,after a reload: zoom and centre restored,True,2.0
+full_dpr2,switch back to the side layout from the toolbar,True,2.0
+full_dpr2,no JavaScript errors on the page,True,2.0
+noimg_HE,viewer starts without the hidden image(s),True,1.0
+noimg_HE,click selects without images,True,1.0
+noimg_HE,verdict key and marker work without images,True,1.0
+noimg_HE,comparison shows the available side(s) only,True,1.0
+noimg_HE,image-first layout works without images,True,1.0
+noimg_HE,no JavaScript errors on the page,True,1.0
+noimg_IF,viewer starts without the hidden image(s),True,1.0
+noimg_IF,click selects without images,True,1.0
+noimg_IF,verdict key and marker work without images,True,1.0
+noimg_IF,comparison shows the available side(s) only,True,1.0
+noimg_IF,image-first layout works without images,True,1.0
+noimg_IF,no JavaScript errors on the page,True,1.0
+noimg_both,viewer starts without the hidden image(s),True,1.0
+noimg_both,click selects without images,True,1.0
+noimg_both,verdict key and marker work without images,True,1.0
+noimg_both,comparison shows the available side(s) only,True,1.0
+noimg_both,image-first layout works without images,True,1.0
+noimg_both,no JavaScript errors on the page,True,1.0
+old_cells,canvas uses devicePixelRatio (device px = CSS px x dpr),True,1.0
+old_cells,"left click selects the H&E nucleus (instant, in the viewer)",True,1.0
+old_cells,selected nucleus centred and zoomed to ~60 um,True,1.0
+old_cells,judgement panel shows the clicked nucleus after one rerun,True,1.0
+old_cells,quick panel offers the 4 verdicts and the candidates,True,1.0
+old_cells,view kept after the rerun (no re-initialisation),True,1.0
+old_cells,selection change redraws in place (viewer not rebooted),True,1.0
+old_cells,left/right comparison follows the selected nucleus,True,1.0
+old_cells,drag pans by the pointer travel (CSS px),True,1.0
+old_cells,drag release selects nothing,True,1.0
+old_cells,drag that starts on another nucleus does not select it,True,1.0
+old_cells,wheel zooms about the cursor,True,1.0
+old_cells,click after wheel zoom selects the right nucleus,True,1.0
+old_cells,user zoom kept when moving to the next nucleus,True,1.0
+old_cells,click on a candidate ring switches the compared candidate (instant),True,1.0
+old_cells,comparison right pane centred on the chosen candidate,True,1.0
+old_cells,judgement panel radio follows the candidate click,True,1.0
+old_cells,comparison zoom kept across a rerun,True,1.0
+old_cells,judgement panel visible while scrolled to the comparison,True,1.0
+old_cells,"comparison: another candidate keeps the zoom, re-centres the IF pane",True,1.0
+old_cells,key 2 records 未特定 for the selected nucleus,True,1.0
+old_cells,view and selection kept after a verdict (scene re-rendered),True,1.0
+old_cells,"typing digits / Enter in the comment box is text, not shortcuts",True,1.0
+old_cells,key 4 from the page (outside the viewer) records 判断不能,True,1.0
+old_cells,Ctrl+Z undoes the last verdict (back to 未特定),True,1.0
+old_cells,Ctrl+Y redoes it,True,1.0
+old_cells,key 3 without a comment saves nothing and focuses the comment box,True,1.0
+old_cells,key 3 with a comment records 非観測,True,1.0
+old_cells,after a recorded verdict the next unreviewed nucleus is selected and focused,True,1.0
+old_cells,Enter moves to the next unreviewed nucleus without recording,True,1.0
+old_cells,Enter on a focused verdict button only moves on (button not pressed),True,1.0
+old_cells,Esc deselects (viewer and panel),True,1.0
+old_cells,nucleus contours (and cell outlines) still drawn when zoomed in,True,1.0
+old_cells,display mode (RGB / 核強調) unchanged by the review,True,1.0
+old_cells,"saved review: verdicts on the intended nuclei, undo/redo in the history",True,1.0
+old_cells,no JavaScript errors on the page,True,1.0
+old_dpr1,canvas uses devicePixelRatio (device px = CSS px x dpr),True,1.0
+old_dpr1,"left click selects the H&E nucleus (instant, in the viewer)",True,1.0
+old_dpr1,selected nucleus centred and zoomed to ~60 um,True,1.0
+old_dpr1,judgement panel shows the clicked nucleus after one rerun,True,1.0
+old_dpr1,quick panel offers the 4 verdicts and the candidates,True,1.0
+old_dpr1,view kept after the rerun (no re-initialisation),True,1.0
+old_dpr1,selection change redraws in place (viewer not rebooted),True,1.0
+old_dpr1,left/right comparison follows the selected nucleus,True,1.0
+old_dpr1,drag pans by the pointer travel (CSS px),True,1.0
+old_dpr1,drag release selects nothing,True,1.0
+old_dpr1,drag that starts on another nucleus does not select it,True,1.0
+old_dpr1,wheel zooms about the cursor,True,1.0
+old_dpr1,click after wheel zoom selects the right nucleus,True,1.0
+old_dpr1,user zoom kept when moving to the next nucleus,True,1.0
+old_dpr1,click on a candidate ring switches the compared candidate (instant),True,1.0
+old_dpr1,comparison right pane centred on the chosen candidate,True,1.0
+old_dpr1,judgement panel radio follows the candidate click,True,1.0
+old_dpr1,comparison zoom kept across a rerun,True,1.0
+old_dpr1,judgement panel visible while scrolled to the comparison,True,1.0
+old_dpr1,"comparison: another candidate keeps the zoom, re-centres the IF pane",True,1.0
+old_dpr1,key 2 records 未特定 for the selected nucleus,True,1.0
+old_dpr1,view and selection kept after a verdict (scene re-rendered),True,1.0
+old_dpr1,"typing digits / Enter in the comment box is text, not shortcuts",True,1.0
+old_dpr1,key 4 from the page (outside the viewer) records 判断不能,True,1.0
+old_dpr1,Ctrl+Z undoes the last verdict (back to 未特定),True,1.0
+old_dpr1,Ctrl+Y redoes it,True,1.0
+old_dpr1,key 3 without a comment saves nothing and focuses the comment box,True,1.0
+old_dpr1,key 3 with a comment records 非観測,True,1.0
+old_dpr1,after a recorded verdict the next unreviewed nucleus is selected and focused,True,1.0
+old_dpr1,Enter moves to the next unreviewed nucleus without recording,True,1.0
+old_dpr1,Enter on a focused verdict button only moves on (button not pressed),True,1.0
+old_dpr1,Esc deselects (viewer and panel),True,1.0
+old_dpr1,nucleus contours (and cell outlines) still drawn when zoomed in,True,1.0
+old_dpr1,display mode (RGB / 核強調) unchanged by the review,True,1.0
+old_dpr1,"saved review: verdicts on the intended nuclei, undo/redo in the history",True,1.0
+old_dpr1,no JavaScript errors on the page,True,1.0
+old_dpr2,canvas uses devicePixelRatio (device px = CSS px x dpr),True,2.0
+old_dpr2,"left click selects the H&E nucleus (instant, in the viewer)",True,2.0
+old_dpr2,selected nucleus centred and zoomed to ~60 um,True,2.0
+old_dpr2,judgement panel shows the clicked nucleus after one rerun,True,2.0
+old_dpr2,quick panel offers the 4 verdicts and the candidates,True,2.0
+old_dpr2,view kept after the rerun (no re-initialisation),True,2.0
+old_dpr2,selection change redraws in place (viewer not rebooted),True,2.0
+old_dpr2,left/right comparison follows the selected nucleus,True,2.0
+old_dpr2,drag pans by the pointer travel (CSS px),True,2.0
+old_dpr2,drag release selects nothing,True,2.0
+old_dpr2,drag that starts on another nucleus does not select it,True,2.0
+old_dpr2,wheel zooms about the cursor,True,2.0
+old_dpr2,click after wheel zoom selects the right nucleus,True,2.0
+old_dpr2,user zoom kept when moving to the next nucleus,True,2.0
+old_dpr2,click on a candidate ring switches the compared candidate (instant),True,2.0
+old_dpr2,comparison right pane centred on the chosen candidate,True,2.0
+old_dpr2,judgement panel radio follows the candidate click,True,2.0
+old_dpr2,comparison zoom kept across a rerun,True,2.0
+old_dpr2,judgement panel visible while scrolled to the comparison,True,2.0
+old_dpr2,"comparison: another candidate keeps the zoom, re-centres the IF pane",True,2.0
+old_dpr2,key 2 records 未特定 for the selected nucleus,True,2.0
+old_dpr2,view and selection kept after a verdict (scene re-rendered),True,2.0
+old_dpr2,"typing digits / Enter in the comment box is text, not shortcuts",True,2.0
+old_dpr2,key 4 from the page (outside the viewer) records 判断不能,True,2.0
+old_dpr2,Ctrl+Z undoes the last verdict (back to 未特定),True,2.0
+old_dpr2,Ctrl+Y redoes it,True,2.0
+old_dpr2,key 3 without a comment saves nothing and focuses the comment box,True,2.0
+old_dpr2,key 3 with a comment records 非観測,True,2.0
+old_dpr2,after a recorded verdict the next unreviewed nucleus is selected and focused,True,2.0
+old_dpr2,Enter moves to the next unreviewed nucleus without recording,True,2.0
+old_dpr2,Enter on a focused verdict button only moves on (button not pressed),True,2.0
+old_dpr2,Esc deselects (viewer and panel),True,2.0
+old_dpr2,nucleus contours (and cell outlines) still drawn when zoomed in,True,2.0
+old_dpr2,display mode (RGB / 核強調) unchanged by the review,True,2.0
+old_dpr2,"saved review: verdicts on the intended nuclei, undo/redo in the history",True,2.0
+old_dpr2,no JavaScript errors on the page,True,2.0
+old_tabs,shortcuts do nothing while another tab is shown,True,1.0
+old_tabs,shortcuts work again on the review tab,True,1.0
+old_tabs,typing in another tab's text box is unaffected,True,1.0
+old_tabs,no JavaScript errors on the page,True,1.0
+shots_after_dpr1,shots taken,True,1.0
+shots_after_dpr2,shots taken,True,2.0
+shots_before_dpr1,shots taken,True,1.0
+shots_before_dpr2,shots taken,True,2.0
